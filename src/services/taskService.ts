@@ -12,7 +12,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore'
 import { getFirebaseDb } from '../config/firestore'
-import type { Task } from '../types/task'
+import type { Task, TaskChanges, TaskDraft } from '../types/task'
 
 const tasksCollection = 'tasks'
 
@@ -30,19 +30,25 @@ export function subscribeToUserTasks(
   return onSnapshot(
     tasksQuery,
     (snapshot) => {
-      const tasks = snapshot.docs.map(
-        (taskDocument) => ({ id: taskDocument.id, ...taskDocument.data() }) as Task,
-      )
+      const tasks = snapshot.docs.map((taskDocument) => {
+        const data = taskDocument.data()
+        return {
+          id: taskDocument.id,
+          ...data,
+          description: typeof data.description === 'string' ? data.description : '',
+        } as Task
+      })
       onTasks(tasks)
     },
     onError,
   )
 }
 
-export async function createTask(userId: string, title: string): Promise<void> {
+export async function createTask(userId: string, task: TaskDraft): Promise<void> {
   await addDoc(collection(getFirebaseDb(), tasksCollection), {
     userId,
-    title,
+    title: task.title,
+    description: task.description,
     completed: false,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -51,7 +57,7 @@ export async function createTask(userId: string, title: string): Promise<void> {
 
 export async function updateTask(
   taskId: string,
-  changes: Pick<Task, 'title' | 'completed'>,
+  changes: TaskChanges,
 ): Promise<void> {
   await updateDoc(doc(getFirebaseDb(), tasksCollection, taskId), {
     ...changes,

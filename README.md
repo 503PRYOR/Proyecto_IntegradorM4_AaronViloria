@@ -75,7 +75,7 @@ src/types/           Tipos del dominio
 firestore.rules      Autorización y validación de datos
 ```
 
-La UI no contiene las consultas de Firestore: `taskService` las implementa y `useTasks` gestiona suscripción, carga y errores. `AuthProvider` escucha `onAuthStateChanged`, y `ProtectedRoute` espera a que Firebase resuelva la sesión antes de redirigir.
+Cada tarea guarda `title`, `description`, `completed`, `userId`, `createdAt` y `updatedAt`. La descripción es opcional para el usuario y se persiste como texto vacío cuando no se completa. La UI no contiene las consultas de Firestore: `taskService` las implementa y `useTasks` gestiona suscripción, carga y errores. `AuthProvider` escucha `onAuthStateChanged`, y `ProtectedRoute` espera a que Firebase resuelva la sesión antes de redirigir.
 
 ## Pruebas y calidad
 

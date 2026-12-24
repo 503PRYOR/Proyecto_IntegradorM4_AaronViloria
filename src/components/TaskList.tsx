@@ -1,10 +1,10 @@
-import type { Task } from '../types/task'
+import type { Task, TaskChanges } from '../types/task'
 import { TaskItem } from './TaskItem'
 
 interface TaskListProps {
   tasks: Task[]
   loading: boolean
-  onUpdate: (taskId: string, changes: Pick<Task, 'title' | 'completed'>) => Promise<void>
+  onUpdate: (taskId: string, changes: TaskChanges) => Promise<void>
   onDelete: (taskId: string) => Promise<void>
 }
 

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { subscribeToUserTasks } from './taskService'
+import { createTask, subscribeToUserTasks } from './taskService'
 
 const firestoreMocks = vi.hoisted(() => ({
   addDoc: vi.fn(),
@@ -61,5 +61,30 @@ describe('subscribeToUserTasks', () => {
       expect.any(Function),
       onError,
     )
+  })
+})
+
+describe('createTask', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    firestoreMocks.getFirebaseDb.mockReturnValue('firestore-db')
+    firestoreMocks.collection.mockReturnValue('tasks-collection')
+    firestoreMocks.serverTimestamp.mockReturnValue('server-time')
+  })
+
+  it('persists the optional description as a string', async () => {
+    await createTask('user-123', {
+      title: 'Revisar el proyecto',
+      description: '',
+    })
+
+    expect(firestoreMocks.addDoc).toHaveBeenCalledWith('tasks-collection', {
+      userId: 'user-123',
+      title: 'Revisar el proyecto',
+      description: '',
+      completed: false,
+      createdAt: 'server-time',
+      updatedAt: 'server-time',
+    })
   })
 })

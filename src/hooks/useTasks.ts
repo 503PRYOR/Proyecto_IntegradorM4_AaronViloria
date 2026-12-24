@@ -5,14 +5,14 @@ import {
   subscribeToUserTasks,
   updateTask as updateTaskRecord,
 } from '../services/taskService'
-import type { Task } from '../types/task'
+import type { Task, TaskChanges, TaskDraft } from '../types/task'
 
 interface UseTasksResult {
   tasks: Task[]
   loading: boolean
   error: string | null
-  create: (title: string) => Promise<void>
-  update: (taskId: string, changes: Pick<Task, 'title' | 'completed'>) => Promise<void>
+  create: (task: TaskDraft) => Promise<void>
+  update: (taskId: string, changes: TaskChanges) => Promise<void>
   remove: (taskId: string) => Promise<void>
   clearError: () => void
 }
@@ -51,12 +51,12 @@ export function useTasks(userId: string): UseTasksResult {
   }, [])
 
   const create = useCallback(
-    (title: string) => runOperation(() => createTaskRecord(userId, title)),
+    (task: TaskDraft) => runOperation(() => createTaskRecord(userId, task)),
     [runOperation, userId],
   )
 
   const update = useCallback(
-    (taskId: string, changes: Pick<Task, 'title' | 'completed'>) =>
+    (taskId: string, changes: TaskChanges) =>
       runOperation(() => updateTaskRecord(taskId, changes)),
     [runOperation],
   )

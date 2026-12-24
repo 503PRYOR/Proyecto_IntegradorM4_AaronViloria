@@ -17,13 +17,31 @@ describe('TaskForm', () => {
 
   it('trims and submits a task, then clears the input', async () => {
     const user = userEvent.setup()
-    const onSubmit = vi.fn<(_title: string) => Promise<void>>().mockResolvedValue()
+    const onSubmit = vi.fn<(_task: { title: string; description: string }) => Promise<void>>()
+      .mockResolvedValue()
 
     render(<TaskForm onSubmit={onSubmit} />)
-    await user.type(screen.getByLabelText('Nueva tarea'), '  Comprar pan  ')
+    await user.type(screen.getByLabelText('Título'), '  Comprar pan  ')
+    await user.type(screen.getByLabelText('Descripción (opcional)'), ' Para el desayuno ')
     await user.click(screen.getByRole('button', { name: 'Agregar tarea' }))
 
-    expect(onSubmit).toHaveBeenCalledWith('Comprar pan')
-    expect(screen.getByLabelText('Nueva tarea')).toHaveValue('')
+    expect(onSubmit).toHaveBeenCalledWith({
+      title: 'Comprar pan',
+      description: 'Para el desayuno',
+    })
+    expect(screen.getByLabelText('Título')).toHaveValue('')
+    expect(screen.getByLabelText('Descripción (opcional)')).toHaveValue('')
+  })
+
+  it('allows a task without a description', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn<(_task: { title: string; description: string }) => Promise<void>>()
+      .mockResolvedValue()
+
+    render(<TaskForm onSubmit={onSubmit} />)
+    await user.type(screen.getByLabelText('Título'), 'Leer')
+    await user.click(screen.getByRole('button', { name: 'Agregar tarea' }))
+
+    expect(onSubmit).toHaveBeenCalledWith({ title: 'Leer', description: '' })
   })
 })

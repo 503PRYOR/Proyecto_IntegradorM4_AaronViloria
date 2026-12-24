@@ -1,31 +1,46 @@
 import { useState, type FormEvent } from 'react'
-import type { Task } from '../types/task'
+import type { Task, TaskChanges } from '../types/task'
 
 interface TaskItemProps {
   task: Task
-  onUpdate: (taskId: string, changes: Pick<Task, 'title' | 'completed'>) => Promise<void>
+  onUpdate: (taskId: string, changes: TaskChanges) => Promise<void>
   onDelete: (taskId: string) => Promise<void>
 }
 
 export function TaskItem({ task, onUpdate, onDelete }: TaskItemProps) {
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState(task.title)
+  const [description, setDescription] = useState(task.description ?? '')
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const nextTitle = title.trim()
-    if (!nextTitle || nextTitle === task.title) {
+    const nextDescription = description.trim()
+    const currentDescription = task.description ?? ''
+    if (!nextTitle) {
       setEditing(false)
       setTitle(task.title)
+      setDescription(currentDescription)
+      return
+    }
+
+    if (nextTitle === task.title && nextDescription === currentDescription) {
+      setEditing(false)
+      setTitle(task.title)
+      setDescription(currentDescription)
       return
     }
 
     setBusy(true)
     setActionError(null)
     try {
-      await onUpdate(task.id, { title: nextTitle, completed: task.completed })
+      await onUpdate(task.id, {
+        title: nextTitle,
+        description: nextDescription,
+        completed: task.completed,
+      })
       setEditing(false)
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'No se pudo actualizar la tarea.')
@@ -38,7 +53,11 @@ export function TaskItem({ task, onUpdate, onDelete }: TaskItemProps) {
     setBusy(true)
     setActionError(null)
     try {
-      await onUpdate(task.id, { title: task.title, completed: !task.completed })
+      await onUpdate(task.id, {
+        title: task.title,
+        description: task.description ?? '',
+        completed: !task.completed,
+      })
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'No se pudo actualizar la tarea.')
     } finally {
@@ -71,32 +90,50 @@ export function TaskItem({ task, onUpdate, onDelete }: TaskItemProps) {
       <div className="task-content">
         {editing ? (
           <form className="task-form" onSubmit={handleSave}>
-            <label className="sr-only" htmlFor={`edit-${task.id}`}>Editar tarea</label>
-            <input
-              id={`edit-${task.id}`}
-              className="task-input"
-              maxLength={200}
-              required
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              autoFocus
-            />
-            <button className="button button-small" type="submit" disabled={busy}>Guardar</button>
-            <button
-              className="button button-secondary button-small"
-              type="button"
-              onClick={() => {
-                setEditing(false)
-                setTitle(task.title)
-              }}
-            >
-              Cancelar
-            </button>
+            <label className="field" htmlFor={`edit-title-${task.id}`}>
+              Título
+              <input
+                id={`edit-title-${task.id}`}
+                className="task-input"
+                maxLength={200}
+                required
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                autoFocus
+              />
+            </label>
+            <label className="field" htmlFor={`edit-description-${task.id}`}>
+              Descripción (opcional)
+              <textarea
+                id={`edit-description-${task.id}`}
+                className="task-textarea"
+                maxLength={1000}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+            </label>
+            <div className="task-actions">
+              <button className="button button-small" type="submit" disabled={busy}>Guardar</button>
+              <button
+                className="button button-secondary button-small"
+                type="button"
+                onClick={() => {
+                  setEditing(false)
+                  setTitle(task.title)
+                  setDescription(task.description ?? '')
+                }}
+              >
+                Cancelar
+              </button>
+            </div>
           </form>
         ) : (
-          <span className={`task-title${task.completed ? ' task-title-complete' : ''}`}>
-            {task.title}
-          </span>
+          <>
+            <span className={`task-title${task.completed ? ' task-title-complete' : ''}`}>
+              {task.title}
+            </span>
+            {task.description && <p className="task-description">{task.description}</p>}
+          </>
         )}
       </div>
       {!editing && (

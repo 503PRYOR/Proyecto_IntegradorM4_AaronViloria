@@ -92,7 +92,9 @@ h2 {
 }
 
 .field input,
-.task-input {
+.field textarea,
+.task-input,
+.task-textarea {
   width: 100%;
   min-height: 46px;
   border: 1px solid var(--border);
@@ -103,7 +105,9 @@ h2 {
 }
 
 .field input:focus,
-.task-input:focus {
+.field textarea:focus,
+.task-input:focus,
+.task-textarea:focus {
   border-color: var(--green-600);
   outline: 3px solid rgb(45 126 86 / 15%);
 }
@@ -257,6 +261,31 @@ h2 {
   flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 24px;
+}
+
+.task-form > .field {
+  flex: 1 1 100%;
+}
+
+.task-textarea {
+  min-height: 76px;
+  resize: vertical;
+  font: inherit;
+}
+
+.task-edit-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.task-description {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .task-form > .notice {

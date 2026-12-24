@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react'
+import type { TaskDraft } from '../types/task'
 
 interface TaskFormProps {
-  onSubmit: (title: string) => Promise<void>
+  onSubmit: (task: TaskDraft) => Promise<void>
 }
 
 export function TaskForm({ onSubmit }: TaskFormProps) {
   const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -20,8 +22,9 @@ export function TaskForm({ onSubmit }: TaskFormProps) {
     setError(null)
     setSubmitting(true)
     try {
-      await onSubmit(trimmedTitle)
+      await onSubmit({ title: trimmedTitle, description: description.trim() })
       setTitle('')
+      setDescription('')
     } catch {
       setError('No se pudo guardar la tarea. Revisa el mensaje de error y vuelve a intentar.')
     } finally {
@@ -32,7 +35,7 @@ export function TaskForm({ onSubmit }: TaskFormProps) {
   return (
     <form className="task-form" onSubmit={handleSubmit} noValidate>
       <label className="field" htmlFor="new-task">
-        <span className="sr-only">Nueva tarea</span>
+        Título
         <input
           id="new-task"
           className="task-input"
@@ -46,6 +49,17 @@ export function TaskForm({ onSubmit }: TaskFormProps) {
           }}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? 'task-form-error' : undefined}
+        />
+      </label>
+      <label className="field" htmlFor="new-task-description">
+        Descripción (opcional)
+        <textarea
+          id="new-task-description"
+          className="task-textarea"
+          maxLength={1000}
+          placeholder="Agrega detalles si los necesitas"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
         />
       </label>
       <button className="button" type="submit" disabled={submitting}>

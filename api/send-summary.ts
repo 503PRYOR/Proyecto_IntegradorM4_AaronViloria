@@ -14,6 +14,7 @@ interface VercelResponse extends ServerResponse {
 
 interface SummaryTask {
   title: string
+  description: string
   completed: boolean
 }
 
@@ -74,10 +75,13 @@ function isSummaryPayload(value: unknown): value is SummaryPayload {
         typeof task === 'object' &&
         task !== null &&
         'title' in task &&
+        'description' in task &&
         'completed' in task &&
         typeof task.title === 'string' &&
         task.title.trim().length > 0 &&
         task.title.length <= 200 &&
+        typeof task.description === 'string' &&
+        task.description.length <= 1000 &&
         typeof task.completed === 'boolean',
     )
   )
@@ -117,9 +121,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const tasks = req.body.tasks as SummaryTask[]
     const completed = tasks.filter((task) => task.completed).length
-    const lines = tasks.map(
-      (task) => `${task.completed ? '[x]' : '[ ]'} ${task.title.trim()}`,
-    )
+    const lines = tasks.map((task) => {
+      const description = task.description.trim()
+      return `${task.completed ? '[x]' : '[ ]'} ${task.title.trim()}${
+        description ? `\n   ${description}` : ''
+      }`
+    })
     const ses = new SESClient({
       region,
       credentials: { accessKeyId, secretAccessKey },

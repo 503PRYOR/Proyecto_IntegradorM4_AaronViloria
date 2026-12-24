@@ -7,7 +7,7 @@ interface AuthenticatedUser {
 
 interface EmailSummaryButtonProps {
   user: AuthenticatedUser
-  tasks: Array<Pick<Task, 'title' | 'completed'>>
+  tasks: Array<Pick<Task, 'title' | 'description' | 'completed'>>
 }
 
 export function EmailSummaryButton({ user, tasks }: EmailSummaryButtonProps) {
@@ -27,7 +27,11 @@ export function EmailSummaryButton({ user, tasks }: EmailSummaryButtonProps) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          tasks: tasks.map(({ title, completed }) => ({ title, completed })),
+          tasks: tasks.map(({ title, description, completed }) => ({
+            title,
+            description: description ?? '',
+            completed,
+          })),
         }),
       })
 

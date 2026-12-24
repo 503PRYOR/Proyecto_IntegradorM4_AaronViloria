@@ -3,9 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { EmailSummaryButton } from './EmailSummaryButton'
 const user = { getIdToken: vi.fn().mockResolvedValue('test-id-token') }
-const tasks = [
-  { id: 'one', title: 'Revisar el proyecto', completed: false },
-].map(({ title, completed }) => ({ title, completed }))
+const tasks = [{
+  title: 'Revisar el proyecto',
+  description: 'Validar el flujo de tareas',
+  completed: false,
+}]
 
 describe('EmailSummaryButton', () => {
   beforeEach(() => {
@@ -31,6 +33,13 @@ describe('EmailSummaryButton', () => {
       expect.objectContaining({
         method: 'POST',
         headers: expect.objectContaining({ Authorization: 'Bearer test-id-token' }),
+        body: JSON.stringify({
+          tasks: [{
+            title: 'Revisar el proyecto',
+            description: 'Validar el flujo de tareas',
+            completed: false,
+          }],
+        }),
       }),
     )
   })
