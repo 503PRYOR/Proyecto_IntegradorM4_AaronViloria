@@ -4,6 +4,7 @@ import {
   deleteDoc,
   doc,
   onSnapshot,
+  orderBy,
   query,
   serverTimestamp,
   updateDoc,
@@ -23,17 +24,15 @@ export function subscribeToUserTasks(
   const tasksQuery = query(
     collection(getFirebaseDb(), tasksCollection),
     where('userId', '==', userId),
+    orderBy('createdAt', 'desc'),
   )
 
   return onSnapshot(
     tasksQuery,
     (snapshot) => {
-      const tasks = snapshot.docs
-        .map((taskDocument) => ({ id: taskDocument.id, ...taskDocument.data() }) as Task)
-        .sort(
-          (left, right) =>
-            (right.createdAt?.toMillis() ?? 0) - (left.createdAt?.toMillis() ?? 0),
-        )
+      const tasks = snapshot.docs.map(
+        (taskDocument) => ({ id: taskDocument.id, ...taskDocument.data() }) as Task,
+      )
       onTasks(tasks)
     },
     onError,

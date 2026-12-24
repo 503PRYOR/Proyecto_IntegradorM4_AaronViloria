@@ -43,7 +43,13 @@ No uses prefijo `VITE_` para secretos. En AWS, crea credenciales IAM con permiso
 
 ## Firebase y seguridad
 
-Publica [`firestore.rules`](./firestore.rules) en Firebase Console (Firestore Database → Rules) antes de usar la aplicación. Las reglas requieren sesión, restringen cada lectura/escritura al `userId` autenticado, validan el esquema y protegen `userId`/`createdAt` ante cambios.
+Despliega las reglas y el índice compuesto con Firebase CLI antes de usar la aplicación:
+
+```bash
+firebase deploy --only firestore
+```
+
+[`firestore.rules`](./firestore.rules) requiere sesión, restringe cada lectura/escritura al `userId` autenticado, valida el esquema y protege `userId`/`createdAt` ante cambios. [`firestore.indexes.json`](./firestore.indexes.json) define el índice de `userId` + `createdAt` que usa la consulta ordenada de tareas. La creación del índice puede tardar unos minutos.
 
 Verificación manual recomendada para evidenciar el aislamiento:
 
