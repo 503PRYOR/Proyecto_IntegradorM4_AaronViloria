@@ -3,7 +3,7 @@ const authErrorMessages: Record<string, string> = {
   'auth/invalid-email': 'Ingresa un correo electrónico válido.',
   'auth/invalid-credential': 'El correo o la contraseña no son correctos.',
   'auth/user-disabled': 'Esta cuenta fue deshabilitada. Contacta al administrador.',
-  'auth/user-not-found': 'No encontramos una cuenta con ese correo.',
+  'auth/user-not-found': 'El correo o la contraseña no son correctos.',
   'auth/wrong-password': 'El correo o la contraseña no son correctos.',
   'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
   'auth/too-many-requests': 'Hubo demasiados intentos. Espera un momento y vuelve a probar.',
@@ -20,5 +20,5 @@ export function getAuthErrorMessage(error: unknown): string {
     return authErrorMessages[error.code] ?? 'No se pudo completar la autenticación. Inténtalo de nuevo.'
   }
 
-  return error instanceof Error ? error.message : 'Ocurrió un error inesperado.'
+  return 'No se pudo completar la autenticación. Inténtalo de nuevo.'
 }
