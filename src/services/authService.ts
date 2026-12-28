@@ -1,5 +1,6 @@
 import {
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   type UserCredential,
@@ -12,6 +13,10 @@ export function registerWithEmail(email: string, password: string): Promise<User
 
 export function signInWithEmail(email: string, password: string): Promise<UserCredential> {
   return signInWithEmailAndPassword(getFirebaseAuth(), email, password)
+}
+
+export function sendPasswordReset(email: string): Promise<void> {
+  return sendPasswordResetEmail(getFirebaseAuth(), email)
 }
 
 export function signOutCurrentUser(): Promise<void> {

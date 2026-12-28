@@ -22,3 +22,24 @@ export function getAuthErrorMessage(error: unknown): string {
 
   return 'No se pudo completar la autenticación. Inténtalo de nuevo.'
 }
+
+export function getPasswordResetErrorMessage(error: unknown): string {
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    typeof error.code === 'string'
+  ) {
+    if (error.code === 'auth/invalid-email') {
+      return 'Ingresa un correo electrónico válido.'
+    }
+    if (error.code === 'auth/network-request-failed') {
+      return 'No se pudo conectar. Revisa tu conexión a internet.'
+    }
+    if (error.code === 'auth/too-many-requests') {
+      return 'Hubo demasiados intentos. Espera un momento y vuelve a probar.'
+    }
+  }
+
+  return 'No se pudo enviar el correo de recuperación. Inténtalo de nuevo.'
+}

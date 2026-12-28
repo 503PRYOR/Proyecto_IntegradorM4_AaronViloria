@@ -59,7 +59,7 @@ Verificación manual recomendada para evidenciar el aislamiento:
 4. Intenta leer o actualizar el documento de A con el contexto de B usando Rules Playground; la operación debe ser denegada.
 5. Revisa que la aplicación no pueda leer tareas al cerrar sesión.
 
-La función valida el payload, verifica el ID token con Firebase Admin y envía el resumen al correo asociado a la sesión. Las credenciales de Firebase Admin y AWS existen solo en el entorno serverless.
+La función valida el payload, verifica el ID token con Firebase Admin y envía el resumen al correo asociado a la sesión. Las credenciales de Firebase Admin y AWS existen solo en el entorno serverless. En autenticación, el usuario puede solicitar un enlace de recuperación de contraseña; la respuesta no revela si el correo está registrado.
 
 ## Estructura
 
